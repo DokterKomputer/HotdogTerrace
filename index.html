@@ -42,7 +42,7 @@
         <div class="flex-1 flex flex-col p-3 md:p-4 md:h-full md:overflow-y-auto">
             <header class="mb-3 flex-shrink-0">
                 <h1 class="text-xl md:text-2xl font-bold text-gray-800">traafo. POS</h1>
-                <p class="text-xs md:text-sm text-gray-500">Hotdog, Burger & Drinks — Sentuh menu untuk menambah ke keranjang</p>
+                <p class="text-xs md:text-sm text-gray-500">Hotdog & Burger — Sentuh menu untuk menambah ke keranjang</p>
             </header>
 
             <div id="category-filters" class="flex gap-2 mb-3 overflow-x-auto pb-1.5 flex-shrink-0">
@@ -54,9 +54,7 @@
                 <button onclick="filterMenu('Drinks')" class="cat-btn px-3.5 py-2 bg-blue-600 text-white text-xs md:text-sm font-medium rounded-lg shadow-sm transition active:scale-95 whitespace-nowrap">Drinks</button>
             </div>
 
-            <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 md:gap-3 pb-4 md:pb-10">
-                <div class="col-span-full text-center py-8 text-gray-400 text-sm">Memuat menu...</div>
-            </div>
+            <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 md:gap-3 pb-4 md:pb-10"></div>
         </div>
 
         <!-- BAGIAN KANAN / BAWAH: DETAIL PESANAN -->
@@ -137,7 +135,9 @@
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbwi9WctRbWjZ29FhILKhvmOmzvcfncSsptiFVzsiwOWuD66ybBjG4B3mxh77EAktQdj/exec";
 
-        const defaultMenuData = [
+        // Daftar menu khusus sesuai gambar traafo. saja
+        const menuData = [
+            // HOTDOG
             { nama: "Hotdog OG (Bratwurst)", harga: 33000, kategori: "Hotdog" },
             { nama: "Hotdog OG (Frankfurter)", harga: 39000, kategori: "Hotdog" },
             { nama: "Hotdog Cheesy (Bratwurst)", harga: 40000, kategori: "Hotdog" },
@@ -145,41 +145,33 @@
             { nama: "Hotdog Traafo Perfect (Bratwurst)", harga: 45000, kategori: "Hotdog" },
             { nama: "Hotdog Traafo Perfect (Frankfurter)", harga: 55000, kategori: "Hotdog" },
 
+            // BURGER TRAAFO
             { nama: "Burger OG", harga: 34000, kategori: "Burger" },
             { nama: "Burger Cheesy", harga: 45000, kategori: "Burger" },
             { nama: "Burger Traafo Perfect", harga: 50000, kategori: "Burger" },
 
-            { nama: "Add On: Beef patty", harga: 10000, kategori: "Add On+" },
-            { nama: "Add On: Cheese slice", harga: 5000, kategori: "Add On+" },
-            { nama: "Add On: Caramelized onion", harga: 10000, kategori: "Add On+" },
-            { nama: "Add On: Beef slice", harga: 10000, kategori: "Add On+" },
+            // ADD ON+
+            { nama: "Beef patty", harga: 10000, kategori: "Add On+" },
+            { nama: "Cheese slice", harga: 5000, kategori: "Add On+" },
+            { nama: "Caramelized onion", harga: 10000, kategori: "Add On+" },
+            { nama: "Beef slice", harga: 10000, kategori: "Add On+" },
 
+            // ALA CARTE
             { nama: "Frenchfries", harga: 15000, kategori: "Ala Carte" },
             { nama: "Wedges", harga: 15000, kategori: "Ala Carte" },
 
+            // DRINK
             { nama: "Coke", harga: 13000, kategori: "Drinks" },
             { nama: "Sarsaparilla", harga: 13000, kategori: "Drinks" },
             { nama: "Lemon tea", harga: 10000, kategori: "Drinks" },
             { nama: "Mineral water", harga: 5000, kategori: "Drinks" }
         ];
 
-        let menuData = [...defaultMenuData];
         let cart = [];
         let activeCategory = 'Semua';
 
         window.onload = function() {
             renderMenu();
-            fetch(API_URL + '?action=getMenu')
-                .then(res => res.json())
-                .then(data => {
-                    if (Array.isArray(data) && data.length > 0) {
-                        menuData = data;
-                        renderMenu();
-                    }
-                })
-                .catch(err => {
-                    console.warn("Menggunakan daftar menu bawaan:", err);
-                });
         };
 
         function filterMenu(category) {
