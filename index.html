@@ -104,7 +104,7 @@
                     <span id="change-amount" class="font-bold text-blue-600">Rp 0</span>
                 </div>
 
-                <button onclick="checkout()" class="w-full py-2.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow transition active:scale-98 text-sm mt-1">
+                <button id="checkout-btn" onclick="checkout()" class="w-full py-2.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow transition active:scale-98 text-sm mt-1">
                     PROSES & SIMPAN
                 </button>
             </div>
@@ -135,7 +135,6 @@
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbwi9WctRbWjZ29FhILKhvmOmzvcfncSsptiFVzsiwOWuD66ybBjG4B3mxh77EAktQdj/exec";
 
-        // Daftar menu khusus sesuai gambar traafo. saja
         const menuData = [
             // HOTDOG
             { nama: "Hotdog OG (Bratwurst)", harga: 33000, kategori: "Hotdog" },
@@ -349,11 +348,24 @@
                 change: change
             };
 
+            const btn = document.getElementById('checkout-btn');
+            const originalText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'MENYIMPAN...';
+
             fetch(API_URL, {
                 method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(orderData)
             })
-            .then(res => res.json())
+            .then(async res => {
+                const text = await res.text();
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    throw new Error('Respons server bukan JSON: ' + text.slice(0, 120));
+                }
+            })
             .then(res => {
                 if (res.status === 'success') {
                     showReceipt(orderData);
@@ -362,12 +374,16 @@
                     document.getElementById('cash-given').value = '';
                     renderCart();
                 } else {
-                    alert('Gagal menyimpan transaksi: ' + res.message);
+                    alert('Gagal menyimpan transaksi: ' + (res.message || 'Unknown error'));
                 }
             })
             .catch(err => {
                 console.error(err);
-                alert('Terjadi kesalahan jaringan saat menyimpan transaksi.');
+                alert('Gagal menyimpan transaksi: ' + err.message);
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerText = originalText;
             });
         }
 
