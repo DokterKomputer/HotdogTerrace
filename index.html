@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kasir Warung - POS Touchscreen</title>
+    <title>Kasir Traafo - POS Touchscreen</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         button { touch-action: manipulation; }
 
-        /* Pengaturan khusus saat mencetak struk */
         @media print {
             body * {
                 visibility: hidden;
@@ -42,19 +41,21 @@
         <!-- BAGIAN KIRI / ATAS: DAFTAR MENU -->
         <div class="flex-1 flex flex-col p-3 md:p-4 md:h-full md:overflow-y-auto">
             <header class="mb-3 flex-shrink-0">
-                <h1 class="text-xl md:text-2xl font-bold text-gray-800">Kasir Warung</h1>
-                <p class="text-xs md:text-sm text-gray-500">Sentuh menu untuk menambahkan ke keranjang</p>
+                <h1 class="text-xl md:text-2xl font-bold text-gray-800">traafo. POS</h1>
+                <p class="text-xs md:text-sm text-gray-500">Hotdog, Burger & Drinks — Sentuh menu untuk menambah ke keranjang</p>
             </header>
 
             <div id="category-filters" class="flex gap-2 mb-3 overflow-x-auto pb-1.5 flex-shrink-0">
                 <button onclick="filterMenu('Semua')" class="cat-btn px-3.5 py-2 bg-gray-800 text-white text-xs md:text-sm font-medium rounded-lg shadow-sm transition active:scale-95 whitespace-nowrap">Semua</button>
-                <button onclick="filterMenu('Hotdog')" class="cat-btn px-3.5 py-2 bg-orange-600 text-white text-xs md:text-sm font-medium rounded-lg shadow-sm transition active:scale-95 whitespace-nowrap">Hotdog</button>
-                <button onclick="filterMenu('Burger')" class="cat-btn px-3.5 py-2 bg-amber-600 text-white text-xs md:text-sm font-medium rounded-lg shadow-sm transition active:scale-95 whitespace-nowrap">Burger</button>
+                <button onclick="filterMenu('Hotdog')" class="cat-btn px-3.5 py-2 bg-red-800 text-white text-xs md:text-sm font-medium rounded-lg shadow-sm transition active:scale-95 whitespace-nowrap">Hotdog</button>
+                <button onclick="filterMenu('Burger')" class="cat-btn px-3.5 py-2 bg-amber-700 text-white text-xs md:text-sm font-medium rounded-lg shadow-sm transition active:scale-95 whitespace-nowrap">Burger</button>
+                <button onclick="filterMenu('Add On+')" class="cat-btn px-3.5 py-2 bg-orange-600 text-white text-xs md:text-sm font-medium rounded-lg shadow-sm transition active:scale-95 whitespace-nowrap">Add On+</button>
+                <button onclick="filterMenu('Ala Carte')" class="cat-btn px-3.5 py-2 bg-emerald-700 text-white text-xs md:text-sm font-medium rounded-lg shadow-sm transition active:scale-95 whitespace-nowrap">Ala Carte</button>
                 <button onclick="filterMenu('Drinks')" class="cat-btn px-3.5 py-2 bg-blue-600 text-white text-xs md:text-sm font-medium rounded-lg shadow-sm transition active:scale-95 whitespace-nowrap">Drinks</button>
             </div>
 
             <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 md:gap-3 pb-4 md:pb-10">
-                <div class="col-span-full text-center py-8 text-gray-400 text-sm">Memuat menu dari Google Sheets...</div>
+                <div class="col-span-full text-center py-8 text-gray-400 text-sm">Memuat menu...</div>
             </div>
         </div>
 
@@ -85,7 +86,7 @@
                     <span class="text-sm font-semibold text-gray-800">Total Akhir:</span>
                     <span id="cart-total" class="text-lg font-bold text-green-600">Rp 0</span>
                 </div>
-                
+
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <div>
                         <label class="block text-[10px] font-semibold text-gray-600 mb-0.5">Metode Bayar:</label>
@@ -119,7 +120,7 @@
                 <h3 class="font-bold text-sm">Struk Belanja & Tiket Dapur</h3>
                 <button onclick="closeModal()" class="text-gray-300 hover:text-white font-bold text-xl leading-none px-2">&times;</button>
             </div>
-            
+
             <div class="p-4 overflow-y-auto space-y-4 flex-1 bg-gray-50" id="receipt-content"></div>
 
             <div class="p-3 border-t border-gray-200 bg-white flex gap-2 flex-shrink-0 no-print">
@@ -136,20 +137,48 @@
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbwi9WctRbWjZ29FhILKhvmOmzvcfncSsptiFVzsiwOWuD66ybBjG4B3mxh77EAktQdj/exec";
 
-        let menuData = [];
+        const defaultMenuData = [
+            { nama: "Hotdog OG (Bratwurst)", harga: 33000, kategori: "Hotdog" },
+            { nama: "Hotdog OG (Frankfurter)", harga: 39000, kategori: "Hotdog" },
+            { nama: "Hotdog Cheesy (Bratwurst)", harga: 40000, kategori: "Hotdog" },
+            { nama: "Hotdog Cheesy (Frankfurter)", harga: 49000, kategori: "Hotdog" },
+            { nama: "Hotdog Traafo Perfect (Bratwurst)", harga: 45000, kategori: "Hotdog" },
+            { nama: "Hotdog Traafo Perfect (Frankfurter)", harga: 55000, kategori: "Hotdog" },
+
+            { nama: "Burger OG", harga: 34000, kategori: "Burger" },
+            { nama: "Burger Cheesy", harga: 45000, kategori: "Burger" },
+            { nama: "Burger Traafo Perfect", harga: 50000, kategori: "Burger" },
+
+            { nama: "Add On: Beef patty", harga: 10000, kategori: "Add On+" },
+            { nama: "Add On: Cheese slice", harga: 5000, kategori: "Add On+" },
+            { nama: "Add On: Caramelized onion", harga: 10000, kategori: "Add On+" },
+            { nama: "Add On: Beef slice", harga: 10000, kategori: "Add On+" },
+
+            { nama: "Frenchfries", harga: 15000, kategori: "Ala Carte" },
+            { nama: "Wedges", harga: 15000, kategori: "Ala Carte" },
+
+            { nama: "Coke", harga: 13000, kategori: "Drinks" },
+            { nama: "Sarsaparilla", harga: 13000, kategori: "Drinks" },
+            { nama: "Lemon tea", harga: 10000, kategori: "Drinks" },
+            { nama: "Mineral water", harga: 5000, kategori: "Drinks" }
+        ];
+
+        let menuData = [...defaultMenuData];
         let cart = [];
         let activeCategory = 'Semua';
 
         window.onload = function() {
+            renderMenu();
             fetch(API_URL + '?action=getMenu')
                 .then(res => res.json())
                 .then(data => {
-                    menuData = data;
-                    renderMenu();
+                    if (Array.isArray(data) && data.length > 0) {
+                        menuData = data;
+                        renderMenu();
+                    }
                 })
                 .catch(err => {
-                    console.error("Gagal memuat menu:", err);
-                    document.getElementById('menu-grid').innerHTML = '<div class="col-span-full text-center py-10 text-red-500">Gagal memuat menu dari server. Periksa koneksi internet.</div>';
+                    console.warn("Menggunakan daftar menu bawaan:", err);
                 });
         };
 
@@ -162,8 +191,8 @@
             const grid = document.getElementById('menu-grid');
             grid.innerHTML = '';
 
-            const filtered = activeCategory === 'Semua' 
-                ? menuData 
+            const filtered = activeCategory === 'Semua'
+                ? menuData
                 : menuData.filter(item => item.kategori === activeCategory);
 
             if (filtered.length === 0) {
@@ -175,7 +204,7 @@
                 const card = document.createElement('div');
                 card.className = 'bg-white p-3.5 md:p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between active:scale-95 transition cursor-pointer hover:border-blue-400';
                 card.onclick = () => addToCart(item.nama, item.harga);
-                
+
                 card.innerHTML = `
                     <div>
                         <h3 class="font-bold text-gray-800 text-sm mb-1">${item.nama}</h3>
@@ -216,7 +245,7 @@
             const subtotalEl = document.getElementById('cart-subtotal');
             const taxEl = document.getElementById('cart-tax');
             const totalEl = document.getElementById('cart-total');
-            
+
             if (cart.length === 0) {
                 container.innerHTML = '<p class="text-gray-400 text-center py-4 md:py-8 text-xs">Keranjang masih kosong</p>';
                 subtotalEl.innerText = 'Rp 0';
@@ -239,9 +268,9 @@
                         <div class="text-[11px] text-gray-500">Rp ${item.harga.toLocaleString('id-ID')} x ${item.qty}</div>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <button onclick="updateQty('${item.nama}', -1)" class="w-6 h-6 bg-red-100 text-red-600 rounded-md font-bold flex items-center justify-center active:scale-95">-</button>
+                        <button onclick="updateQty('${item.nama.replace(/'/g, "\\'")}', -1)" class="w-6 h-6 bg-red-100 text-red-600 rounded-md font-bold flex items-center justify-center active:scale-95">-</button>
                         <span class="font-bold w-4 text-center">${item.qty}</span>
-                        <button onclick="updateQty('${item.nama}', 1)" class="w-6 h-6 bg-green-100 text-green-600 rounded-md font-bold flex items-center justify-center active:scale-95">+</button>
+                        <button onclick="updateQty('${item.nama.replace(/'/g, "\\'")}', 1)" class="w-6 h-6 bg-green-100 text-green-600 rounded-md font-bold flex items-center justify-center active:scale-95">+</button>
                     </div>
                 `;
                 container.appendChild(div);
@@ -260,7 +289,7 @@
             const method = document.getElementById('payment-method').value;
             const cashContainer = document.getElementById('cash-input-container');
             const changeInfoContainer = document.getElementById('change-info-container');
-            
+
             if (method === 'Tunai') {
                 cashContainer.style.display = 'block';
                 changeInfoContainer.style.display = 'flex';
@@ -274,10 +303,10 @@
             const subtotal = cart.reduce((sum, item) => sum + (item.harga * item.qty), 0);
             const tax = subtotal * 0.15;
             const total = subtotal + tax;
-            
+
             const cashGiven = parseFloat(document.getElementById('cash-given').value) || 0;
             const change = cashGiven - total;
-            
+
             const changeEl = document.getElementById('change-amount');
             if (change >= 0) {
                 changeEl.innerText = 'Rp ' + change.toLocaleString('id-ID');
@@ -298,7 +327,7 @@
             const tax = subtotal * 0.15;
             const total = subtotal + tax;
             const paymentMethod = document.getElementById('payment-method').value;
-            
+
             let cashGiven = 0;
             let change = 0;
 
@@ -334,7 +363,7 @@
             })
             .then(res => res.json())
             .then(res => {
-                if(res.status === 'success') {
+                if (res.status === 'success') {
                     showReceipt(orderData);
                     cart = [];
                     document.getElementById('customer-name').value = '';
@@ -360,15 +389,15 @@
                 itemsHtmlKitchen += `<div class="flex justify-between font-bold"><span>> ${i.nama}</span><span>x ${i.qty}</span></div>`;
             });
 
-            let cashInfoHtml = data.payment === 'Tunai' 
+            let cashInfoHtml = data.payment === 'Tunai'
                 ? `<div class="flex justify-between text-gray-600"><span>Bayar Tunai</span><span>Rp ${data.cashGiven.toLocaleString('id-ID')}</span></div>
                    <div class="flex justify-between text-blue-600 font-bold"><span>Kembalian</span><span>Rp ${data.change.toLocaleString('id-ID')}</span></div>`
                 : `<div class="flex justify-between text-gray-500"><span>Metode Bayar</span><span>QRIS (Lunas)</span></div>`;
 
             container.innerHTML = `
                 <div class="bg-white p-4 border border-dashed border-gray-300 rounded-xl text-xs font-mono text-gray-800 shadow-sm">
-                    <div class="text-center font-bold text-sm mb-1">KASIR WARUNG</div>
-                    <div class="text-center text-gray-500 mb-3">Hotdog, Burger & Drinks</div>
+                    <div class="text-center font-bold text-sm mb-1">TRAAFO.</div>
+                    <div class="text-center text-gray-500 mb-3">Hotdog & Burger</div>
                     <div class="border-t border-dashed border-gray-300 my-2"></div>
                     <div>No. Order : ${data.orderNo}</div>
                     <div>Waktu     : ${data.time}</div>
@@ -407,7 +436,7 @@
                 printWin.document.write(`
                     <html>
                     <head>
-                        <title>Cetak Struk</title>
+                        <title>Cetak Struk - traafo.</title>
                         <script src="https://cdn.tailwindcss.com"><\/script>
                         <style>
                             body { font-family: monospace; padding: 10px; }
